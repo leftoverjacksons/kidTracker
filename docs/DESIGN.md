@@ -935,6 +935,9 @@ The consultant (meeting, 2026-11-07): the only change is to start aiming for **t
 - **Open (owner asked, 2026-11-07):** the Typical feed band applies today's settings to past days, so turning night gap 2 on makes the 8→7 feed step appear from day 21 rather than the day it was turned on. Proposed: save the date night gap 2 was set and use the 8-feed plan before it.
 - **Note for the family:** the October care plan said not to go more than 4 h between milk removals; a 5 h night gap goes past that unless mom pumps during it. The consultant set the new gaps, so this is hers to confirm.
 
+### AC. Total milk output per day — built 2026-11-18 (app-only)
+Pumping section of Reports, under "Milk pumped per day": a stacked area chart per day of pumped milk (measured) plus milk taken nursing, estimated as nursing minutes (left + right) × the plan's nursing credit (ml per minute). The note states each source's share of the total over the selected days. Hidden when both are zero. Limits: the nursing part is only as good as the credit; it does not see letdown, sucking efficiency or feeds where he mostly comforted.
+
 ### W. Weight trend in g/day — built 2026-11-01 (app-only)
 
 - On **Weight vs. first weight**, once he's back to his first (birth) weight, a dashed best-fit line (least squares) runs through every weight from that point on, and the note adds "trend since then +31 g/day (1.1 oz/day) (best-fit line through the 4 weights from then on)". Needs two weights after the regain (`gainTrend` in `src/lib/weight.ts`).

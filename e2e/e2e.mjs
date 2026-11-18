@@ -631,6 +631,14 @@ const pumpCard = A.locator('.chart-card', { hasText: 'Milk pumped per day' });
 if (!(await pumpCard.count())) problems.push('no milk-pumped chart on Reports');
 if (await A.locator('.chart-card', { hasText: 'Pumped (oz) per day' }).count()) problems.push('old pumped bar chart still shown');
 if (await pumpCard.count()) { await pumpCard.scrollIntoViewIfNeeded(); await wait(A, 400); await pumpCard.screenshot({ path: `${OUT}/${String(++step).padStart(2, '0')}-pump-per-breast.png` }); }
+{ // Total milk output: pumped + nursing (estimated), stacked
+  const out = A.locator('.chart-card', { hasText: 'Total milk output per day' });
+  if (!(await out.count())) problems.push('no "Total milk output per day" chart');
+  else {
+    if (!/Over these days: pumped \d+%, nursing \d+%/.test(await out.innerText())) problems.push('total milk output has no pumped/nursing shares');
+    await out.scrollIntoViewIfNeeded(); await wait(A, 400); await out.screenshot({ path: `${OUT}/milk-output.png` });
+  }
+}
 
 // Pumping reminder: the seeded sessions are days old, so Home says it's time to pump
 await A.locator('ion-tab-button[tab="home"]').click(); await wait(A, 800);

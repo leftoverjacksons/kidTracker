@@ -91,6 +91,21 @@ export default function Reports() {
   const [profileSmooth, setProfileSmooth] = useState<boolean>(() => { try { return localStorage.getItem('kt.profileLine') !== 'straight'; } catch { return true; } });
   const pickProfileLine = (smooth: boolean) => { setProfileSmooth(smooth); try { localStorage.setItem('kt.profileLine', smooth ? 'smooth' : 'straight'); } catch { /* private mode */ } };
   const profiles = useMemo(() => dayProfiles(feeds(data.events, plan), plan, profileDays), [data.events, plan, profileDays]);
+  // Total milk output (design doc §8a AC): pumped plus nursing (minutes × the credit), stacked.
+  const milkOut = useMemo(() => {
+    if (!rows || !view) return null;
+    const pumped = rows.map((r) => Number(r.pump_ml) || 0);
+    const nursed = rows.map((r) => ((Number(r.nursing_left_min) || 0) + (Number(r.nursing_right_min) || 0)) * plan.nursing_ml_per_min);
+    const p = pumped.reduce((a, b) => a + b, 0), n = nursed.reduce((a, b) => a + b, 0);
+    if (p + n <= 0) return null;
+    return {
+      series: [
+        { label: 'Pumped', short: 'Pump', data: pumped.map(toVol) },
+        { label: 'Nursing (estimated)', short: 'Nurse', data: nursed.map(toVol) },
+      ],
+      share: `Over these days: pumped ${Math.round((100 * p) / (p + n))}%, nursing ${Math.round((100 * n) / (p + n))}%.`,
+    };
+  }, [rows, view, plan.nursing_ml_per_min, toVol]);
   const toVolRaw = useCallback((ml: number) => (settings.volume_unit === 'oz' ? mlToOz(ml) : ml), [settings.volume_unit]);
   const feedView = useMemo(() => {
     if (!rows) return null;
@@ -224,6 +239,11 @@ export default function Reports() {
                     series={view.pumpSides} hues={['teal', 'blue', 'coral']} format={fmtVolAxis}
                     note={`Total and each breast, from the amount entered for each side of every pumping session.${feedView && feedView.pumps.total
                       ? ` Lined up with a feed (within 30 min): ${feedView.pumps.aligned} of ${feedView.pumps.total} sessions in this period.` : ''}`} />
+                )}
+                {milkOut && (
+                  <LineChart partialLast={view.partial} stacked title={`Total milk output per day (${volUnit}, estimated)`} labels={view.labels}
+                    series={milkOut.series} hues={['blue', 'teal']} format={fmtVolAxis}
+                    note={`Shaded areas stack: pumped (measured) plus what he took nursing (nursing minutes × ${plan.nursing_ml_per_min} ml per minute, an estimate). ${milkOut.share}`} />
                 )}
               </ReportSection>
             )}
