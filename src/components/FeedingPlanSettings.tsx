@@ -58,7 +58,7 @@ export default function FeedingPlanSettings() {
             if (e.detail.value === 'age') { if (custom) void save({ target: 'age' }); }
             else if (!custom) { const t = today ?? { min: 75, max: 90 }; setMin(toUnit(t.min)); setMax(toUnit(t.max)); }
           }}>
-          <IonSelectOption value="age">By age (lactation handout)</IonSelectOption>
+          <IonSelectOption value="age">By age (lactation handout, then AAP)</IonSelectOption>
           <IonSelectOption value="custom">Our own numbers</IonSelectOption>
         </IonSelect>
       </IonItem>
@@ -137,9 +137,9 @@ export default function FeedingPlanSettings() {
             Plan: {slots.map((d) => formatTime(d)).join(', ')} ({feedsPerDay(plan, baby?.birth_date ?? null, now)} feeds){aim ? `, about ${range(aim)} each (the daily target ÷ the feeds)` : ''}.
             {' '}{two
               ? <>A feed from an hour before {hhmm(anchor.bedtime_min)} is the bedtime feed and buys night gap 1; the next feed buys night gap 2; the rest of the day splits into equal gaps as close to {span(anchor.day_gap_min, anchor.day_gap_max)} as fit before the bedtime feed. The number of feeds follows from the gaps.</>
-              : <>A feed from an hour before {hhmm(anchor.bedtime_min)} is the bedtime feed and buys the {hours(anchor.night_min)}; the rest of the day splits into equal gaps that end on the bedtime feed (a gap is split only if it would run over 15% long).</>} A late or early feed re-divides the time left, so bedtime stays put; a smaller feed brings the next one sooner, a bigger one doesn't push it later. Each feed aims for the same planned amount (less after a shorter gap), so intake stays even; only if the last 24 hours are below the daily range is a little added (up to 1¼ of a feed, never above the handout's top). It's never lowered when he's ahead.{' '}
+              : <>A feed from an hour before {hhmm(anchor.bedtime_min)} is the bedtime feed and buys the {hours(anchor.night_min)}; the rest of the day splits into equal gaps that end on the bedtime feed (a gap is split only if it would run over 15% long).</>} A late or early feed re-divides the time left, so bedtime stays put; a smaller feed brings the next one sooner, a bigger one doesn't push it later. Each feed aims for the same planned amount (less after a shorter gap), so intake stays even; only if the last 24 hours are below the daily range is a little added (up to 1¼ of a feed, never above the top of the per-feed range for his age). It's never lowered when he's ahead.{' '}
           </> : today ? <>Now: {range(today)} per feed, every {formatDuration(every * 60_000)}{day != null ? ` (day ${day})` : ''}. </> : 'Set the birth date to use the by-age target. '}
-          {!anchor && plan.every_min === 'age' && 'By age, the gap is the handout\'s daily amount spread over feeds of the per-feed size, so it lengthens as he grows (3 h in the first two weeks, about 3½ h from week 4), kept within 2–4 h. '}
+          {!anchor && plan.every_min === 'age' && 'By age, the gap is the handout\'s daily amount spread over feeds of the per-feed size, so it lengthens as he grows (3 h in the first two weeks, about 3½ h from week 4, up to 4 h as feeds grow), kept within 2–4 h. '}
           A feed is the bottles and nursing less than 20 minutes apart; its estimated amount is the bottles plus nursing minutes × the rate above.
           {!anchor && <>A feed at the middle of the target sets the next one a whole interval later; less brings it closer in proportion, more pushes it later, up to what the top of the target allows.</>}
           {!editable && ' To change these, run supabase/migrations/0011_feeding_plan.sql (see docs/SUPABASE_TODO.md).'}

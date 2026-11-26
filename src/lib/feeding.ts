@@ -66,17 +66,20 @@ function readAnchor(a: Anchor): Anchor {
 }
 
 /**
- * The handout's expected intake per feed (days 4–7: 1.5–2 oz; week 2: 2.5–3 oz;
- * week 3: 3.5–4 oz; weeks 4–6+: 4–5 oz), each taken as true at the middle of its
- * week, joined by straight lines so the target rises a little each day instead of
- * jumping at week boundaries. Flat before day 5.5 (the handout starts at day 4) and
- * after day 25.
+ * Expected intake per feed. To day 25, the lactation handout (days 4–7: 1.5–2 oz; week 2:
+ * 2.5–3 oz; week 3: 3.5–4 oz; weeks 4–6+: 4–5 oz), each taken as true at the middle of its
+ * week. Then the AAP's 6–8 oz per feed by 6 months (HealthyChildren, "Amount and Schedule of
+ * Formula Feedings"), placed at day 182 (26 weeks). Joined by straight lines so the target
+ * rises a little each day instead of jumping. Flat before day 5.5 and after day 182. The daily
+ * amount stays flat (DAILY_CURVE), so bigger feeds mean fewer of them: about 4–5 a day at 6
+ * months, as the AAP says. Design doc §8a AD.
  */
 export const AGE_CURVE: { day: number; min: number; max: number }[] = [
   { day: 5.5, min: 45, max: 60 },
   { day: 11, min: 75, max: 90 },
   { day: 18, min: 105, max: 120 },
   { day: 25, min: 120, max: 150 },
+  { day: 182, min: 180, max: 240 },
 ];
 
 export function ageTarget(dayOfLife: number): { min: number; max: number } {
@@ -270,7 +273,9 @@ export function topUp(soFarMl: number, target: { min: number; max: number }): { 
 
 /**
  * The handout's expected intake per day (days 4–7: 12–16 oz; week 2: 20–24 oz; week 3:
- * 26–28 oz; weeks 4–6+: 28–32 oz), placed and joined like AGE_CURVE.
+ * 26–28 oz; weeks 4–6+: 28–32 oz), placed and joined like AGE_CURVE. Kept at 28–32 oz to
+ * 6 months (owner's choice, 2026-11): intake plateaus from 1 to 6 months (breast-milk studies
+ * average about 25 oz, typical 19–30 oz; KellyMom), and the AAP's ceiling is about 32 oz.
  */
 export const DAILY_CURVE: { day: number; min: number; max: number }[] = [
   { day: 5.5, min: 355, max: 475 },
@@ -305,7 +310,7 @@ export const EVERY_MIN_RANGE = { min: 120, max: 240 };
  * Minutes between feeds at time `t`. A number in the plan is used as is. 'age' spreads the
  * handout's daily intake over feeds of its per-feed size: 24 h × middle per-feed target ÷
  * middle daily target (day 11: 82.5 of 650 ml → 3 h 3 m; day 18: 112.5 of 800 → 3 h 23 m;
- * day 25 on: 135 of 887.5 → 3 h 39 m), kept within 2–4 h. With the family's own per-feed
+ * day 25: 135 of 887.5 → 3 h 39 m; longer after that as feeds grow toward 6 months), kept within 2–4 h. With the family's own per-feed
  * numbers it is their middle ÷ the handout's daily middle. 3 h without a birth date.
  */
 export function feedEveryMin(plan: FeedingPlan, birthDate: string | null, t: Date): number {

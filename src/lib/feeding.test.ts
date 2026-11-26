@@ -17,7 +17,11 @@ describe('feeding plan', () => {
     expect(ageTarget(11)).toEqual({ min: 75, max: 90 });
     expect(ageTarget(10)).toEqual({ min: 70, max: 85 });
     expect(ageTarget(18)).toEqual({ min: 105, max: 120 });
-    expect(ageTarget(60)).toEqual({ min: 120, max: 150 });
+    expect(ageTarget(25)).toEqual({ min: 120, max: 150 });
+    // Then toward the AAP's 6–8 oz at 6 months (day 182), flat after.
+    expect(ageTarget(60)).toEqual({ min: 133, max: 170 });
+    expect(ageTarget(182)).toEqual({ min: 180, max: 240 });
+    expect(ageTarget(300)).toEqual({ min: 180, max: 240 });
     expect(targetAt(DEFAULT_PLAN, null, new Date())).toBeNull();
     expect(targetAt(fixed, null, new Date())).toEqual({ min: 75, max: 90 });
   });
@@ -130,7 +134,8 @@ describe('open feed and top-up', () => {
     const day = (d: number) => new Date(2026, 9, 14 + d);
     expect(feedEveryMin(DEFAULT_PLAN, '2026-10-14', day(11))).toBe(183); // 82.5 of 650 ml
     expect(feedEveryMin(DEFAULT_PLAN, '2026-10-14', day(18))).toBe(203); // 112.5 of 800 ml
-    expect(feedEveryMin(DEFAULT_PLAN, '2026-10-14', day(40))).toBe(219); // 135 of 887.5 ml
+    expect(feedEveryMin(DEFAULT_PLAN, '2026-10-14', day(40))).toBe(231); // 142.5 of 887.5 ml: per feed rising toward 6–8 oz at 6 months
+    expect(feedEveryMin(DEFAULT_PLAN, '2026-10-14', day(120))).toBe(240); // capped at 4 h
     expect(feedEveryMin(DEFAULT_PLAN, null, day(11))).toBe(180);
     expect(feedEveryMin(fixed, '2026-10-14', day(11))).toBe(180); // a number is used as is
     expect(readPlan({ every_min: 'age' }).every_min).toBe('age');

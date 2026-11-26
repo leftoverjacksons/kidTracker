@@ -67,7 +67,7 @@ export interface Plan { target: 'age' | { min_ml: number; max_ml: number }; nurs
 export interface Ctx { plan: Plan; birthDate: string | null }
 export const DEFAULT_CTX: Ctx = { plan: { target: 'age', nursing_ml_per_min: 2.1, every_min: 'age', anchor: null, min_feeds: 8 }, birthDate: null };
 const FEED_GAP_MIN = 20, ALIGN_WINDOW_MIN = 30, PUMP_MIN_GAP_MIN = 120;
-const AGE_CURVE = [{ day: 5.5, min: 45, max: 60 }, { day: 11, min: 75, max: 90 }, { day: 18, min: 105, max: 120 }, { day: 25, min: 120, max: 150 }];
+const AGE_CURVE = [{ day: 5.5, min: 45, max: 60 }, { day: 11, min: 75, max: 90 }, { day: 18, min: 105, max: 120 }, { day: 25, min: 120, max: 150 }, { day: 182, min: 180, max: 240 }];
 const DAILY_CURVE = [{ day: 5.5, min: 355, max: 475 }, { day: 11, min: 590, max: 710 }, { day: 18, min: 770, max: 830 }, { day: 25, min: 830, max: 945 }];
 
 export function readPlan(raw: unknown): Plan {

@@ -935,6 +935,17 @@ The consultant (meeting, 2026-11-07): the only change is to start aiming for **t
 - **Open (owner asked, 2026-11-07):** the Typical feed band applies today's settings to past days, so turning night gap 2 on makes the 8→7 feed step appear from day 21 rather than the day it was turned on. Proposed: save the date night gap 2 was set and use the 8-feed plan before it.
 - **Note for the family:** the October care plan said not to go more than 4 h between milk removals; a 5 h night gap goes past that unless mom pumps during it. The consultant set the new gaps, so this is hers to confirm.
 
+### AD. Intake guidance to 6 months — built 2026-11-26 (app and push-tick; push-tick needs re-pasting)
+The consultant's handout stops at "weeks 4–6+" and there is no further appointment. Sources read (2026-11-22):
+- **AAP, HealthyChildren "Amount and Schedule of Formula Feedings"** (updated 2022): 3–4 oz per feed by the end of month 1; "6 to 8 ounces (180–240 mL) at each of 4 or 5 feedings" by 6 months; no more than about 32 oz a day on average; rule of thumb 2½ oz per lb per day. Nothing for months 2–5.
+- **CDC** (formula and breastfeeding pages, 2026): every 3–4 h (formula), every 2–4 h, 8–12 times (breastfed); no ounces.
+- **KellyMom, expressed milk** (citing Kent, Dewey, Cox, Neville): breast-milk intake averages about 25 oz (750 ml) a day and stays about the same from 1 to 6 months; typical 19–30 oz.
+- Johns Hopkins feeding guide: refused automated fetch; not used.
+
+**Owner's choice (2026-11-22):** keep the daily band at 28–32 oz (830–945 ml) through 6 months. It is the handout's last band, sits at the AAP ceiling and the top of the breast-milk range. Offered and declined: the breast-milk band (24–30 oz, would lower every aim by 10–15%), and a weight-based band (2½ oz/lb, capped at 32).
+**Per feed:** AGE_CURVE gains a point at day 182 (26 weeks): 180–240 ml (6–8 oz, AAP). From day 25 (120–150 ml) it rises in a straight line; flat after day 182. Daily ÷ per feed gives about 4–5 feeds a day at 6 months, matching the AAP.
+**What changes in practice:** on the anchored schedule the planned feed is still the daily target ÷ planned feeds (8 by the minimum), so today's aims don't move; the per-feed top (the cap on catch-up and on the Bottle tile's aim) rises slowly (day 40: 126–159 ml; day 60: 133–170; day 120: 156–204). On the flexible "by age" spacing the gap grows (day 40: 3 h 51 m) until the 4 h cap. Labels read "handout, then AAP".
+
 ### AC. Total milk output per day — built 2026-11-18 (app-only)
 Pumping section of Reports, under "Milk pumped per day": a stacked area chart per day of pumped milk (measured) plus milk taken nursing, estimated as nursing minutes (left + right) × the plan's nursing credit (ml per minute). The note states each source's share of the total over the selected days. Hidden when both are zero. Limits: the nursing part is only as good as the credit; it does not see letdown, sucking efficiency or feeds where he mostly comforted.
 

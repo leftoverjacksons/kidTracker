@@ -121,7 +121,7 @@ export default function Reports() {
       has: avg.some((v) => v != null),
       series: [{ label: 'Typical feed', data: avg.map((v) => (v == null ? null : toVol(v))) }],
       band: { from: t.map((x) => (x ? toVol(x.min) : null)), to: t.map((x) => (x ? toVol(x.max) : null)),
-        label: (plan.anchor ? `Our plan (daily target ÷ ${feedsPerDay(plan, baby?.birth_date ?? null, new Date())} feeds)` : plan.target === 'age' ? 'Target by age (lactation handout)' : 'Our target') + todayFeed },
+        label: (plan.anchor ? `Our plan (daily target ÷ ${feedsPerDay(plan, baby?.birth_date ?? null, new Date())} feeds)` : plan.target === 'age' ? 'Target by age (handout, then AAP)' : 'Our target') + todayFeed },
       pumps: pumpsWithFeeds(data.events, fd, from),
       intake: (() => {
         // Everything he took each day: bottles by contents plus nursing minutes × the credit.
@@ -143,7 +143,7 @@ export default function Reports() {
           has: series.some((x) => x.data.some((v) => v > 0)),
           series, hues: series.map((x) => x.hue),
           band: { from: daily.map((x) => (x ? toVol(x.min) : null)), to: daily.map((x) => (x ? toVol(x.max) : null)),
-            label: (plan.target === 'age' ? 'Daily target by age (lactation handout)' : '8 feeds × our target') + today },
+            label: (plan.target === 'age' ? 'Daily target by age (handout, held to 6 months)' : '8 feeds × our target') + today },
         };
       })(),
     };
