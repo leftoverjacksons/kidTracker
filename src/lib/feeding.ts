@@ -19,6 +19,9 @@ export interface FeedingPlan {
   anchor: Anchor | null;
   /** Fewest feeds a day the anchored schedule plans (8 until his consultant says fewer). */
   min_feeds: number;
+  /** Stomach-emptying half-times for the "milk in his stomach" model (design doc §8a AE), minutes. */
+  bm_half_min: number;
+  formula_half_min: number;
 }
 
 export interface Anchor {
@@ -35,7 +38,7 @@ export interface Anchor {
   tz: string;
 }
 
-export const DEFAULT_PLAN: FeedingPlan = { target: 'age', nursing_ml_per_min: 2.1, every_min: 'age', anchor: null, min_feeds: 8 };
+export const DEFAULT_PLAN: FeedingPlan = { target: 'age', nursing_ml_per_min: 2.1, every_min: 'age', anchor: null, min_feeds: 8, bm_half_min: 36, formula_half_min: 72 };
 
 /** Accepts whatever is stored (or nothing) and returns a usable plan. */
 export function readPlan(raw: unknown): FeedingPlan {
@@ -44,7 +47,7 @@ export function readPlan(raw: unknown): FeedingPlan {
   const target = t && typeof t === 'object' && t.min_ml > 0 && t.max_ml >= t.min_ml ? { min_ml: t.min_ml, max_ml: t.max_ml } : 'age';
   const rate = Number(r.nursing_ml_per_min);
   const every = Number(r.every_min);
-  const a = r.anchor, feeds = Number(r.min_feeds);
+  const a = r.anchor, feeds = Number(r.min_feeds), bmHalf = Number(r.bm_half_min), fHalf = Number(r.formula_half_min);
   return {
     target,
     nursing_ml_per_min: rate >= 0 && rate <= 20 ? rate : DEFAULT_PLAN.nursing_ml_per_min,
@@ -52,6 +55,8 @@ export function readPlan(raw: unknown): FeedingPlan {
     anchor: a && typeof a === 'object' && a.bedtime_min >= 0 && a.bedtime_min < 1440 && a.night_min >= 120 && a.night_min <= 360 && typeof a.tz === 'string' && a.tz
       ? readAnchor(a) : null,
     min_feeds: feeds >= 6 && feeds <= 12 ? Math.round(feeds) : DEFAULT_PLAN.min_feeds,
+    bm_half_min: bmHalf >= 10 && bmHalf <= 240 ? bmHalf : DEFAULT_PLAN.bm_half_min,
+    formula_half_min: fHalf >= 10 && fHalf <= 240 ? fHalf : DEFAULT_PLAN.formula_half_min,
   };
 }
 

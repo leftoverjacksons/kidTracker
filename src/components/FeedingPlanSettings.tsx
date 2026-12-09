@@ -8,6 +8,9 @@ import { mlToOz, ozToMl } from '../lib/units';
 import NumberField from './NumberField';
 
 /** Settings → Feeding plan (shared by both phones; design doc §8a Q). */
+/** Choices for the stomach half-times (minutes); 36 and 72 are the preterm ultrasound study's means (design doc §8a AE). */
+const HALF_TIMES = [20, 25, 30, 36, 45, 50, 60, 72, 90, 105, 120];
+
 export default function FeedingPlanSettings() {
   const { baby, settings, reload } = useHousehold();
   const [toast] = useIonToast();
@@ -77,6 +80,18 @@ export default function FeedingPlanSettings() {
         </IonSelect>
       </IonItem>
       <IonItem>
+        <IonSelect label="Stomach half-time, breast milk" value={plan.bm_half_min} interface="action-sheet" disabled={!editable}
+          onIonChange={(e) => void save({ bm_half_min: Number(e.detail.value) })}>
+          {HALF_TIMES.map((m) => <IonSelectOption key={m} value={m}>{m} min{m === 36 ? ' (study default)' : ''}</IonSelectOption>)}
+        </IonSelect>
+      </IonItem>
+      <IonItem>
+        <IonSelect label="Stomach half-time, formula" value={plan.formula_half_min} interface="action-sheet" disabled={!editable}
+          onIonChange={(e) => void save({ formula_half_min: Number(e.detail.value) })}>
+          {HALF_TIMES.map((m) => <IonSelectOption key={m} value={m}>{m} min{m === 72 ? ' (study default)' : ''}</IonSelectOption>)}
+        </IonSelect>
+      </IonItem>
+      <IonItem>
         <IonSelect label="Schedule" value={anchor ? 'anchored' : 'flexible'} interface="action-sheet" disabled={!editable}
           onIonChange={(e) => void save({ anchor: e.detail.value === 'anchored'
             ? { bedtime_min: 23 * 60, night_min: 240, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, night2_min: null, day_gap_min: 150, day_gap_max: 180 } : null })}>
@@ -140,6 +155,7 @@ export default function FeedingPlanSettings() {
               : <>A feed from an hour before {hhmm(anchor.bedtime_min)} is the bedtime feed and buys the {hours(anchor.night_min)}; the rest of the day splits into equal gaps that end on the bedtime feed (a gap is split only if it would run over 15% long).</>} A late or early feed re-divides the time left, so bedtime stays put; a smaller feed brings the next one sooner, a bigger one doesn't push it later. Each feed aims for the same planned amount (less after a shorter gap), so intake stays even; only if the last 24 hours are below the daily range is a little added (up to 1¼ of a feed, never above the top of the per-feed range for his age). It's never lowered when he's ahead.{' '}
           </> : today ? <>Now: {range(today)} per feed, every {formatDuration(every * 60_000)}{day != null ? ` (day ${day})` : ''}. </> : 'Set the birth date to use the by-age target. '}
           {!anchor && plan.every_min === 'age' && 'By age, the gap is the handout\'s daily amount spread over feeds of the per-feed size, so it lengthens as he grows (3 h in the first two weeks, about 3½ h from week 4, up to 4 h as feeds grow), kept within 2–4 h. '}
+          The stomach half-times only drive the "Milk in his stomach" chart on Reports → Daily: how long half of a feed takes to leave his stomach.{' '}
           A feed is the bottles and nursing less than 20 minutes apart; its estimated amount is the bottles plus nursing minutes × the rate above.
           {!anchor && <>A feed at the middle of the target sets the next one a whole interval later; less brings it closer in proportion, more pushes it later, up to what the top of the target allows.</>}
           {!editable && ' To change these, run supabase/migrations/0011_feeding_plan.sql (see docs/SUPABASE_TODO.md).'}

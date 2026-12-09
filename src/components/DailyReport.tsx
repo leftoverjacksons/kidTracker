@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import LineChart from './charts/LineChart';
+import StomachChart from './charts/StomachChart';
+import { stomachSeries } from '../lib/stomach';
 import { cumulativeIntake, cumulativePumped, hourMarks, last24 } from '../lib/daily';
 import { useData, useNow } from '../lib/data';
 import { dailyTargetAt, readPlan } from '../lib/feeding';
@@ -41,15 +43,23 @@ export default function DailyReport({ avg, avgDays }: { avg: Averages | null; av
     ];
     // On pace: the daily target spread evenly over the 24 hours.
     const pace = daily && { from: marks.map((_, k) => toVol((daily.min * k) / 24)), to: marks.map((_, k) => toVol((daily.max * k) / 24)), label: `On pace for the daily target (${toVol(daily.min)}–${toVol(daily.max)} ${unit})` };
+    const st = stomachSeries(data.events, plan, now);
+    const stomach = [
+      { label: 'Breast milk (bottle)', short: 'BM', data: st.bm.map(toVol), hue: 'blue' as const },
+      { label: 'Formula', short: 'F', data: st.formula.map(toVol), hue: 'coral' as const },
+      ...(st.other.some((x) => x > 0.5) ? [{ label: 'Mixed / not labelled', short: 'Mix', data: st.other.map(toVol), hue: 'gray' as const }] : []),
+      ...(st.nursing.some((x) => x > 0.5) ? [{ label: 'Nursing (estimated)', short: 'N', data: st.nursing.map(toVol), hue: 'teal' as const }] : []),
+    ];
+    const stomachNow = st.bm.at(-1)! + st.formula.at(-1)! + st.other.at(-1)! + st.nursing.at(-1)!;
     return {
-      labels, t, intake, pace, daily,
+      labels, t, intake, pace, daily, stomach, stomachTimes: st.times, stomachNow,
       pump: [
         { label: 'Total', short: 'Total', data: p.left.map((l, k) => toVol(l + p.right[k])), width: 3 },
         { label: 'Left breast', short: 'L', data: p.left.map(toVol) },
         { label: 'Right breast', short: 'R', data: p.right.map(toVol) },
       ],
     };
-  }, [data.events, now, plan.nursing_ml_per_min, plan.target, baby?.birth_date, oz]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [data.events, now, plan.nursing_ml_per_min, plan.target, plan.bm_half_min, plan.formula_half_min, baby?.birth_date, oz]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const a = (s: string) => (avg ? <small>avg {s}</small> : null);
   return (
@@ -67,6 +77,9 @@ export default function DailyReport({ avg, avgDays }: { avg: Averages | null; av
       <LineChart stacked title={`Intake, last 24 hours (${unit}, estimated): ${v.t.nursingMin > 0 ? '~' : ''}${formatVolume(v.t.intakeMl, settings)}`}
         labels={v.labels} series={v.intake} hues={v.intake.map((x) => x.hue)} format={fmtVol} band={v.pace ?? undefined}
         note={`Running total by the hour; shaded areas stack. Nursing counts as ${plan.nursing_ml_per_min} ml per minute.${v.pace ? ' The band is the daily target spread evenly over the day.' : ''}`} />
+      <StomachChart title={`Milk in his stomach, modelled (${unit}): now about ${formatVolume(v.stomachNow, settings)}`}
+        times={v.stomachTimes} series={v.stomach} format={fmtVol}
+        note={`A model, not a measurement. Each feed goes in over its length and leaves his stomach by half every ${plan.bm_half_min} min for breast milk (bottles and nursing) and every ${plan.formula_half_min} min for formula; mixed or unlabelled bottles use the average. Nursing counts as ${plan.nursing_ml_per_min} ml per minute. The half-times are from studies of babies (preterm, by ultrasound: breast milk about 36 min, formula about 72 min) and vary from baby to baby and feed to feed; change them in Settings → Feeding plan.`} />
       <LineChart title={`Milk pumped, last 24 hours (${unit}): ${formatVolume(v.t.pumpMl, settings)}`} labels={v.labels} series={v.pump}
         hues={['teal', 'blue', 'coral']} format={fmtVol} note="Running total by the hour, each breast and both together." />
     </>

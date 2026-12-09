@@ -739,8 +739,17 @@ if (await lenCard.count()) { await lenCard.scrollIntoViewIfNeeded(); await lenCa
 await A.locator('.reports-tabs ion-segment-button[value="daily"]').click(); await wait(A, 1200);
 await expectText(A, 'Last 24 hours');
 await expectText(A, 'avg ', '.summary-row-avg');
-for (const t of ['Intake, last 24 hours', 'Milk pumped, last 24 hours'])
+for (const t of ['Intake, last 24 hours', 'Milk in his stomach', 'Milk pumped, last 24 hours'])
   if (!(await A.locator('.chart-card', { hasText: t }).count())) problems.push(`Daily tab chart missing: ${t}`);
+{ // Milk in his stomach (model): sits right under Intake, gives a "now" amount and the half-times from the plan
+  const titles = await A.locator('.chart-card .chart-title').allInnerTexts();
+  const i = titles.findIndex((x) => x.startsWith('Intake, last 24 hours'));
+  if (!titles[i + 1]?.startsWith('Milk in his stomach')) problems.push(`Stomach chart not under Intake: ${titles.slice(i, i + 2)}`);
+  const card = A.locator('.chart-card', { hasText: 'Milk in his stomach' });
+  if (!/now about \d/.test(await card.locator('.chart-title').innerText())) problems.push('Stomach chart: no "now about" amount');
+  if (!/every 36 min for breast milk.*every 72 min for formula/s.test(await card.innerText())) problems.push('Stomach chart: half-times missing from the note');
+  await card.scrollIntoViewIfNeeded(); await card.screenshot({ path: `${OUT}/stomach.png` });
+}
 if (await A.locator('.reports-range').count()) problems.push('7/14/30 range shown on the Daily tab');
 await shot(A, 'reports-daily');
 await A.locator('.reports-tabs ion-segment-button[value="overview"]').click(); await wait(A, 500);
