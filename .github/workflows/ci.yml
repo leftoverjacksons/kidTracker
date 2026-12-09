@@ -71,7 +71,12 @@ jobs:
         run: |
           curl -fsSL --retry 6 --retry-delay 15 --retry-all-errors -o postgrest.tar.xz https://github.com/PostgREST/postgrest/releases/download/v12.2.3/postgrest-v12.2.3-linux-static-x64.tar.xz && tar xJf postgrest.tar.xz && rm postgrest.tar.xz
           echo "POSTGREST=$PWD/postgrest" >> "$GITHUB_ENV"
+      # The e2e checks "today" totals; in UTC a run started just after midnight UTC (7 PM Eastern,
+      # a common push time) put entries logged minutes earlier on yesterday. Run in the household's
+      # time zone, as locally, so the day boundary falls at midnight Eastern instead.
       - run: e2e/run.sh
+        env:
+          TZ: America/New_York
       - name: Backup round trip (Apps Script + restore)
         run: backup/test/run.sh
       - name: Push notifications (push-tick against PostgREST + fake push service)
