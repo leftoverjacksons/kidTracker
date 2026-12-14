@@ -58,3 +58,12 @@ export function stomachSeries(events: Ev[], plan: FeedingPlan, now: Date, hours 
   }
   return { times, ...out };
 }
+
+/** Sleep in the window as [from, to] spans (ms), clipped to it; a running sleep lasts to `to`. */
+export function sleepSpans(events: Pick<EventRow, 'type' | 'started_at' | 'ended_at' | 'deleted_at'>[], from: number, to: number) {
+  return events
+    .filter((e) => e.type === 'sleep' && !e.deleted_at)
+    .map((e) => ({ from: Math.max(from, Date.parse(e.started_at)), to: Math.min(to, e.ended_at ? Date.parse(e.ended_at) : to) }))
+    .filter((r) => r.to > r.from)
+    .sort((a, b) => a.from - b.from);
+}

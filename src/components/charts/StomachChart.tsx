@@ -1,4 +1,4 @@
-import { Chart, Filler, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip, type ChartConfiguration } from 'chart.js';
+import { Chart, Filler, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip, type ChartConfiguration, type Plugin } from 'chart.js';
 import { useEffect, useRef } from 'react';
 import { formatTime } from '../../lib/format';
 import { useChartTheme, type Hue } from './theme';
@@ -11,8 +11,10 @@ const H = 3_600_000;
  * Stacked areas over time on a real time axis (Reports → Daily, "Milk in his stomach",
  * design doc §8a AE): one sample every few minutes, no dots, ticks every 3 hours, "Now" at the end.
  */
-export default function StomachChart({ title, times, series, format, note }: {
+export default function StomachChart({ title, times, series, format, note, sleep = [] }: {
   title: string; times: number[]; format: (v: number) => string; note?: string;
+  /** Sleep spans (ms), shaded behind the milk, full height. */
+  sleep?: { from: number; to: number }[];
   series: { label: string; short: string; data: number[]; hue: Hue }[];
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -23,6 +25,19 @@ export default function StomachChart({ title, times, series, format, note }: {
     const t0 = times[0], t1 = times[times.length - 1];
     const shade = (c: string) => c + (theme.dark ? '59' : '47');
     const clock = (v: number) => (v >= t1 - 60_000 ? 'Now' : formatTime(new Date(v)).replace(':00', '').replace(/\s?([AP])M$/i, (_, p: string) => p.toLowerCase()));
+    const sleepShade: Plugin<'line'> = {
+      id: 'sleepShade',
+      beforeDatasetsDraw(chart) {
+        const { ctx, chartArea: a, scales } = chart;
+        ctx.save();
+        ctx.fillStyle = theme.dark ? 'rgba(233,238,251,0.10)' : 'rgba(19,33,63,0.09)';
+        for (const r of sleep) {
+          const x1 = Math.max(a.left, scales.x.getPixelForValue(r.from)), x2 = Math.min(a.right, scales.x.getPixelForValue(r.to));
+          if (x2 > x1) ctx.fillRect(x1, a.top, Math.max(1, x2 - x1), a.bottom - a.top);
+        }
+        ctx.restore();
+      },
+    };
     const config: ChartConfiguration<'line'> = {
       type: 'line',
       data: {
@@ -64,14 +79,16 @@ export default function StomachChart({ title, times, series, format, note }: {
           },
         },
       },
+      plugins: [sleepShade],
     };
     const chart = new Chart(canvas.current, config);
     return () => chart.destroy();
-  }, [times, series, format, theme]);
+  }, [times, series, format, theme, sleep]);
 
   return (
     <figure className="chart-card">
       <figcaption className="chart-title">{title}</figcaption>
+      {sleep.length > 0 && <div className="chart-legend-inline"><span><i className="band-swatch" />Asleep</span></div>}
       <div className="chart-box"><canvas ref={canvas} role="img" aria-label={title} /></div>
       {note && <div className="chart-note">{note}</div>}
     </figure>

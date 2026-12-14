@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import LineChart from './charts/LineChart';
 import StomachChart from './charts/StomachChart';
-import { stomachSeries } from '../lib/stomach';
+import { sleepSpans, stomachSeries } from '../lib/stomach';
 import { cumulativeIntake, cumulativePumped, hourMarks, last24 } from '../lib/daily';
 import { useData, useNow } from '../lib/data';
 import { dailyTargetAt, readPlan } from '../lib/feeding';
@@ -52,7 +52,7 @@ export default function DailyReport({ avg, avgDays }: { avg: Averages | null; av
     ];
     const stomachNow = st.bm.at(-1)! + st.formula.at(-1)! + st.other.at(-1)! + st.nursing.at(-1)!;
     return {
-      labels, t, intake, pace, daily, stomach, stomachTimes: st.times, stomachNow,
+      labels, t, intake, pace, daily, stomach, stomachTimes: st.times, stomachNow, sleep: sleepSpans(data.events, st.times[0], st.times.at(-1)!),
       pump: [
         { label: 'Total', short: 'Total', data: p.left.map((l, k) => toVol(l + p.right[k])), width: 3 },
         { label: 'Left breast', short: 'L', data: p.left.map(toVol) },
@@ -78,8 +78,8 @@ export default function DailyReport({ avg, avgDays }: { avg: Averages | null; av
         labels={v.labels} series={v.intake} hues={v.intake.map((x) => x.hue)} format={fmtVol} band={v.pace ?? undefined}
         note={`Running total by the hour; shaded areas stack. Nursing counts as ${plan.nursing_ml_per_min} ml per minute.${v.pace ? ' The band is the daily target spread evenly over the day.' : ''}`} />
       <StomachChart title={`Milk in his stomach, modelled (${unit}): now about ${formatVolume(v.stomachNow, settings)}`}
-        times={v.stomachTimes} series={v.stomach} format={fmtVol}
-        note={`A model, not a measurement. Each feed goes in over its length and leaves his stomach by half every ${plan.bm_half_min} min for breast milk (bottles and nursing) and every ${plan.formula_half_min} min for formula; mixed or unlabelled bottles use the average. Nursing counts as ${plan.nursing_ml_per_min} ml per minute. The half-times are from studies of babies (preterm, by ultrasound: breast milk about 36 min, formula about 72 min) and vary from baby to baby and feed to feed; change them in Settings → Feeding plan.`} />
+        times={v.stomachTimes} series={v.stomach} format={fmtVol} sleep={v.sleep}
+        note={`${v.sleep.length ? 'Gray bands: asleep. ' : ''}A model, not a measurement. Each feed goes in over its length and leaves his stomach by half every ${plan.bm_half_min} min for breast milk (bottles and nursing) and every ${plan.formula_half_min} min for formula; mixed or unlabelled bottles use the average. Nursing counts as ${plan.nursing_ml_per_min} ml per minute. The half-times are from studies of babies (preterm, by ultrasound: breast milk about 36 min, formula about 72 min) and vary from baby to baby and feed to feed; change them in Settings → Feeding plan.`} />
       <LineChart title={`Milk pumped, last 24 hours (${unit}): ${formatVolume(v.t.pumpMl, settings)}`} labels={v.labels} series={v.pump}
         hues={['teal', 'blue', 'coral']} format={fmtVol} note="Running total by the hour, each breast and both together." />
     </>

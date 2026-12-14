@@ -748,7 +748,18 @@ for (const t of ['Intake, last 24 hours', 'Milk in his stomach', 'Milk pumped, l
   const card = A.locator('.chart-card', { hasText: 'Milk in his stomach' });
   if (!/now about \d/.test(await card.locator('.chart-title').innerText())) problems.push('Stomach chart: no "now about" amount');
   if (!/every 36 min for breast milk.*every 72 min for formula/s.test(await card.innerText())) problems.push('Stomach chart: half-times missing from the note');
+  // Sleep in the last 24 h is shaded behind the milk, with an "Asleep" key
+  const slept = Number(psql(`select count(*) from events where type = 'sleep' and deleted_at is null and coalesce(ended_at, now()) > now() - interval '24 hours'`).trim());
+  if (slept && !(await card.locator('.chart-legend-inline', { hasText: 'Asleep' }).count())) problems.push('Stomach chart: sleep shading key missing');
   await card.scrollIntoViewIfNeeded(); await card.screenshot({ path: `${OUT}/stomach.png` });
+  // A 3-hour nap 6 to 3 hours ago is shaded (screenshot to check by eye), then removed again
+  const nap = psql(`insert into events (baby_id, type, started_at, ended_at) select id, 'sleep', now() - interval '6 hours', now() - interval '3 hours' from babies limit 1 returning id`);
+  await refresh(A); await A.locator('.reports-tabs ion-segment-button[value="daily"]').click(); await wait(A, 1200);
+  const napCard = A.locator('.chart-card', { hasText: 'Milk in his stomach' });
+  if (!(await napCard.locator('.chart-legend-inline', { hasText: 'Asleep' }).count())) problems.push('Stomach chart: no "Asleep" key with a nap in the window');
+  await napCard.scrollIntoViewIfNeeded(); await napCard.screenshot({ path: `${OUT}/stomach-sleep.png` });
+  psql(`delete from events where id = '${nap}'`);
+  await refresh(A); await A.locator('.reports-tabs ion-segment-button[value="daily"]').click(); await wait(A, 800);
 }
 if (await A.locator('.reports-range').count()) problems.push('7/14/30 range shown on the Daily tab');
 await shot(A, 'reports-daily');

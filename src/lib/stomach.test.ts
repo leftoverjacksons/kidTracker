@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readPlan } from './feeding';
-import { stomachSeries } from './stomach';
+import { sleepSpans, stomachSeries } from './stomach';
 import type { EventRow } from './types';
 
 const now = new Date('2026-12-08T20:00:00Z');
@@ -32,5 +32,16 @@ describe('milk in his stomach (model)', () => {
       ev({ type: 'bottle', started_at: ago(5), bottle_ml: 100, bottle_contents: 'formula' })], plan, now);
     expect(s.bm[0]).toBeCloseTo(50, 0);
     expect(s.formula.every((v) => v === 0)).toBe(true);
+  });
+});
+
+describe('sleep spans for the stomach chart', () => {
+  it('clips to the window, runs an open sleep to the end, skips deleted ones', () => {
+    const from = now.getTime() - 24 * 3_600_000, to = now.getTime();
+    const r = sleepSpans([ev({ type: 'sleep', started_at: ago(25 * 60), ended_at: ago(23 * 60) }),
+      ev({ type: 'sleep', started_at: ago(30) }),
+      ev({ type: 'sleep', started_at: ago(300), ended_at: ago(200), deleted_at: ago(1) }),
+      ev({ type: 'sleep', started_at: ago(26 * 60), ended_at: ago(25 * 60) })], from, to);
+    expect(r).toEqual([{ from, to: now.getTime() - 23 * 3_600_000 }, { from: now.getTime() - 30 * 60_000, to }]);
   });
 });
