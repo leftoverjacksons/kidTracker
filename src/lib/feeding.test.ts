@@ -345,3 +345,20 @@ describe('feeds across the day', () => {
     expect(d[0].start.getHours()).toBe(0);
   });
 });
+
+describe('long nights (design doc §8a AF)', () => {
+  const anchor = (n1: number, n2: number | null) => ({ bedtime_min: 1380, night_min: n1, night2_min: n2, tz: 'America/New_York', day_gap_min: 150, day_gap_max: 180 });
+  it('night gaps up to 10 h; both together at most 12 h', () => {
+    expect(readPlan({ anchor: anchor(540, null) }).anchor?.night_min).toBe(540);
+    expect(readPlan({ anchor: anchor(600, null) }).anchor?.night_min).toBe(600);
+    expect(readPlan({ anchor: anchor(660, null) }).anchor).toBeNull();
+    expect(readPlan({ anchor: anchor(420, 300) }).anchor?.night2_min).toBe(300);
+    expect(readPlan({ anchor: anchor(480, 300) }).anchor?.night2_min).toBeNull(); // 13 h: back to one night gap
+  });
+  it('a 9 h night spreads the feeds over the other 15 h', () => {
+    const plan = readPlan({ anchor: anchor(540, null), min_feeds: 6 });
+    expect(anchorShape(plan, null, new Date('2026-12-15T12:00:00Z'))).toMatchObject({ two: false, feeds: 6, daySpacing: 180 });
+    const eight = readPlan({ anchor: anchor(540, null) });
+    expect(anchorShape(eight, null, new Date('2026-12-15T12:00:00Z')).daySpacing).toBeCloseTo(900 / 7); // 8 feeds: about 2 h 9 m apart
+  });
+});

@@ -1,6 +1,6 @@
 import { IonButton, IonItem, IonLabel, IonList, IonListHeader, IonNote, IonSelect, IonSelectOption, useIonToast } from '@ionic/react';
 import { useEffect, useState } from 'react';
-import { dayOfLife, feedEveryMin, feedsPerDay, planAim, planSlots, readPlan, targetAt, TWO_NIGHTS_FROM_DAY, twoNights, type FeedingPlan } from '../lib/feeding';
+import { dayOfLife, feedEveryMin, feedsPerDay, NIGHTS_MAX_MIN, planAim, planSlots, readPlan, targetAt, TWO_NIGHTS_FROM_DAY, twoNights, type FeedingPlan } from '../lib/feeding';
 import { formatDuration, formatTime, formatVolume } from '../lib/format';
 import { useHousehold } from '../lib/household';
 import { supabase } from '../lib/supabase';
@@ -9,6 +9,8 @@ import NumberField from './NumberField';
 
 /** Settings → Feeding plan (shared by both phones; design doc §8a Q). */
 /** Choices for the stomach half-times (minutes); 36 and 72 are the preterm ultrasound study's means (design doc §8a AE). */
+/** Night gap choices, 3 to 10 hours in half hours (design doc §8a AF). */
+const NIGHT_CHOICES = Array.from({ length: 15 }, (_, k) => 180 + 30 * k);
 const HALF_TIMES = [20, 25, 30, 36, 45, 50, 60, 72, 90, 105, 120];
 
 export default function FeedingPlanSettings() {
@@ -109,8 +111,8 @@ export default function FeedingPlanSettings() {
           </IonItem>
           <IonItem>
             <IonSelect label={canTwo ? 'Night gap 1' : 'Then sleep'} value={anchor.night_min} interface="action-sheet" disabled={!editable}
-              onIonChange={(e) => void save({ anchor: { ...anchor, night_min: Number(e.detail.value) } })}>
-              {[180, 210, 240, 270, 300, 330, 360].map((m) => <IonSelectOption key={m} value={m}>{hours(m)}</IonSelectOption>)}
+              onIonChange={(e) => { const n1 = Number(e.detail.value); void save({ anchor: { ...anchor, night_min: n1, night2_min: anchor.night2_min && n1 + anchor.night2_min <= NIGHTS_MAX_MIN ? anchor.night2_min : null } }); }}>
+              {NIGHT_CHOICES.map((m) => <IonSelectOption key={m} value={m}>{hours(m)}</IonSelectOption>)}
             </IonSelect>
           </IonItem>
           {canTwo && (
@@ -118,7 +120,7 @@ export default function FeedingPlanSettings() {
               <IonSelect label="Night gap 2" value={anchor.night2_min ?? 0} interface="action-sheet" disabled={!editable}
                 onIonChange={(e) => void save({ anchor: { ...anchor, night2_min: Number(e.detail.value) || null } })}>
                 <IonSelectOption value={0}>Off (one night gap)</IonSelectOption>
-                {[180, 210, 240, 270, 300, 330, 360].map((m) => <IonSelectOption key={m} value={m}>{hours(m)}</IonSelectOption>)}
+                {NIGHT_CHOICES.filter((m) => anchor.night_min + m <= NIGHTS_MAX_MIN).map((m) => <IonSelectOption key={m} value={m}>{hours(m)}</IonSelectOption>)}
               </IonSelect>
             </IonItem>
           )}

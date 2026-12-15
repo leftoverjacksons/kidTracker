@@ -52,7 +52,7 @@ export function readPlan(raw: unknown): FeedingPlan {
     target,
     nursing_ml_per_min: rate >= 0 && rate <= 20 ? rate : DEFAULT_PLAN.nursing_ml_per_min,
     every_min: r.every_min !== 'age' && every >= 60 && every <= 360 ? every : 'age',
-    anchor: a && typeof a === 'object' && a.bedtime_min >= 0 && a.bedtime_min < 1440 && a.night_min >= 120 && a.night_min <= 360 && typeof a.tz === 'string' && a.tz
+    anchor: a && typeof a === 'object' && a.bedtime_min >= 0 && a.bedtime_min < 1440 && a.night_min >= 120 && a.night_min <= NIGHT_MAX_MIN && typeof a.tz === 'string' && a.tz
       ? readAnchor(a) : null,
     min_feeds: feeds >= 6 && feeds <= 12 ? Math.round(feeds) : DEFAULT_PLAN.min_feeds,
     bm_half_min: bmHalf >= 10 && bmHalf <= 240 ? bmHalf : DEFAULT_PLAN.bm_half_min,
@@ -60,12 +60,17 @@ export function readPlan(raw: unknown): FeedingPlan {
   };
 }
 
+/** Longest night gap (10 h) and longest two night gaps together (12 h); design doc §8a AF. */
+export const NIGHT_MAX_MIN = 600;
+export const NIGHTS_MAX_MIN = 720;
+
 function readAnchor(a: Anchor): Anchor {
   const n2 = Number(a.night2_min), lo = Number(a.day_gap_min), hi = Number(a.day_gap_max);
   const gaps = lo >= 60 && hi >= lo && hi <= 300;
   return {
     bedtime_min: a.bedtime_min, night_min: a.night_min, tz: a.tz,
-    night2_min: a.night2_min != null && n2 >= 120 && n2 <= 360 ? n2 : null,
+    // Both night gaps together leave at least 12 h of day (design doc §8a AF).
+    night2_min: a.night2_min != null && n2 >= 120 && n2 <= NIGHT_MAX_MIN && a.night_min + n2 <= NIGHTS_MAX_MIN ? n2 : null,
     day_gap_min: gaps ? lo : 150, day_gap_max: gaps ? hi : 180,
   };
 }

@@ -77,7 +77,7 @@ export function readPlan(raw: unknown): Plan {
   const rate = Number(r.nursing_ml_per_min), every = Number(r.every_min), a = r.anchor, n = Number(r.min_feeds);
   return {
     target, nursing_ml_per_min: rate >= 0 && rate <= 20 ? rate : 2.1, every_min: r.every_min !== 'age' && every >= 60 && every <= 360 ? every : 'age',
-    anchor: a && typeof a === 'object' && a.bedtime_min >= 0 && a.bedtime_min < 1440 && a.night_min >= 120 && a.night_min <= 360 && typeof a.tz === 'string' && a.tz
+    anchor: a && typeof a === 'object' && a.bedtime_min >= 0 && a.bedtime_min < 1440 && a.night_min >= 120 && a.night_min <= 600 && typeof a.tz === 'string' && a.tz
       ? readAnchor(a) : null,
     min_feeds: n >= 6 && n <= 12 ? Math.round(n) : 8,
   };
@@ -129,7 +129,7 @@ function anchorsAround(t: number, a: Anchor): { prev: number; next: number } {
 }
 function readAnchor(a: Anchor): Anchor {
   const n2 = Number(a.night2_min), lo = Number(a.day_gap_min), hi = Number(a.day_gap_max), gaps = lo >= 60 && hi >= lo && hi <= 300;
-  return { bedtime_min: a.bedtime_min, night_min: a.night_min, tz: a.tz, night2_min: a.night2_min != null && n2 >= 120 && n2 <= 360 ? n2 : null,
+  return { bedtime_min: a.bedtime_min, night_min: a.night_min, tz: a.tz, night2_min: a.night2_min != null && n2 >= 120 && n2 <= 600 && a.night_min + n2 <= 720 ? n2 : null,
     day_gap_min: gaps ? lo : 150, day_gap_max: gaps ? hi : 180 };
 }
 interface Shape { two: boolean; feeds: number; daySpacing: number; lo: number; hi: number }
